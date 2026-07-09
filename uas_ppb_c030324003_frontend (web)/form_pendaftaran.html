@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistem Web - Formulir Pendaftaran</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <script>
+      const isLoggedIn = sessionStorage.getItem("isLoggedIn");
+      const token = sessionStorage.getItem("userToken");
+
+      if (!isLoggedIn || !token) {
+        window.location.href = "login.html";
+      }
+
+      const navigationEntries = performance.getEntriesByType("navigation");
+      if (navigationEntries.length > 0) {
+        const navType = navigationEntries[0].type;
+        if (navType === "reload") {
+          sessionStorage.clear();
+          window.location.href = "login.html";
+        }
+      }
+    </script>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Segoe UI", Roboto, sans-serif;
+      }
+
+      body {
+        display: flex;
+        background-color: #f8f9fa;
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+      }
+
+      /* --- SIDEBAR STYLE KONSISTEN --- */
+      .sidebar {
+        width: 260px;
+        background-color: #2b3054;
+        color: #ffffff;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 25px 20px;
+        flex-shrink: 0;
+        height: 100vh;
+        border-right: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .brand-section {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 30px;
+        padding-left: 5px;
+      }
+
+      .brand-icon {
+        width: 45px;
+        height: 45px;
+        background-color: rgba(255, 255, 255, 0.15);
+        border-radius: 12px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 20px;
+        color: #fff;
+      }
+
+      .brand-text h1 {
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.2;
+      }
+
+      .brand-text p {
+        font-size: 13px;
+        color: #a0aec0;
+      }
+
+      .sidebar-profile {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 15px;
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 14px;
+        margin-bottom: 25px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .profile-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #448aff;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 14px;
+      }
+
+      .profile-info h5 {
+        font-size: 14px;
+        font-weight: 600;
+        color: #ffffff;
+      }
+
+      .profile-info span {
+        font-size: 11px;
+        color: #a0aec0;
+        display: block;
+      }
+
+      .menu-section-title {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #718096;
+        letter-spacing: 1px;
+        margin-bottom: 10px;
+        padding-left: 10px;
+      }
+
+      .menu-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        flex-grow: 1;
+      }
+
+      .menu-item a {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 12px 18px;
+        color: #b2b7ff;
+        text-decoration: none;
+        border-radius: 12px;
+        font-size: 14.5px;
+        font-weight: 600;
+        transition: all 0.2s ease;
+      }
+
+      .menu-item.active a,
+      .menu-item a:hover {
+        background-color: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+      }
+
+      .system-status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 15px;
+        font-size: 12px;
+        color: #a0aec0;
+        margin-bottom: 15px;
+        background: rgba(0, 0, 0, 0.15);
+        border-radius: 10px;
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        background-color: #2ecc71;
+        border-radius: 50%;
+        box-shadow: 0 0 8px #2ecc71;
+        animation: pulse 1.5s infinite;
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(0.9);
+          opacity: 0.7;
+        }
+        50% {
+          transform: scale(1.1);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(0.9);
+          opacity: 0.7;
+        }
+      }
+
+      .logout-btn {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 12px 18px;
+        color: #ff8b8b;
+        text-decoration: none;
+        font-size: 14.5px;
+        font-weight: 600;
+        border-radius: 12px;
+        transition: background 0.2s;
+      }
+
+      .logout-btn:hover {
+        background-color: rgba(255, 139, 139, 0.1);
+      }
+
+      /* --- MAIN CONTENT & FORM AREA --- */
+      .main-content {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        min-width: 0;
+        overflow: hidden;
+      }
+
+      .sticky-header {
+        background-color: #f8f9fa;
+        padding: 30px 40px 15px 40px;
+        flex-shrink: 0;
+      }
+
+      .sticky-header h2 {
+        color: #23284e;
+        font-size: 24px;
+        font-weight: 700;
+      }
+
+      .scrollable-content {
+        flex-grow: 1;
+        overflow-y: auto;
+        padding: 20px 40px 40px 40px;
+        min-height: 0;
+      }
+
+      .form-container {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 30px;
+        border: 1px solid #edf2f7;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.01);
+        max-width: 800px;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .form-group.full-width {
+        grid-column: span 2;
+      }
+
+      .form-group label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #3e446f;
+      }
+
+      .form-group input,
+      .form-group select {
+        height: 48px;
+        padding: 0 15px;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        font-size: 14.5px;
+        color: #23284e;
+        outline: none;
+        width: 100%;
+      }
+
+      .form-group input:focus,
+      .form-group select:focus {
+        border-color: #2b3054;
+      }
+
+      /* ⚠️ STYLE INPUT EMAIL GMAIL GRUP OLEH JAVASCRIPT */
+      .email-input-group {
+        display: flex;
+        align-items: center;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: #ffffff;
+        overflow: hidden;
+        height: 48px;
+      }
+
+      .email-input-group input {
+        border: none;
+        height: 100%;
+        padding: 0 15px;
+        flex-grow: 1;
+      }
+
+      .email-input-group input:focus {
+        border: none;
+      }
+
+      .email-input-group:focus-within {
+        border-color: #2b3054;
+      }
+
+      .email-addon {
+        background-color: #f1f3f9;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        padding: 0 15px;
+        color: #5a6a85;
+        font-size: 14.5px;
+        font-weight: 600;
+        border-left: 1px solid #e2e8f0;
+        user-select: none;
+      }
+
+      .radio-group {
+        display: flex;
+        gap: 20px;
+        height: 48px;
+        align-items: center;
+      }
+
+      .radio-option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        font-size: 14.5px;
+        color: #23284e;
+      }
+
+      .radio-option input {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+      }
+
+      .btn-submit {
+        grid-column: span 2;
+        height: 50px;
+        background-color: #2b3054;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 10px;
+        transition: background 0.2s;
+      }
+
+      .btn-submit:hover {
+        background-color: #1f233f;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- SIDEBAR LEFT -->
+    <div class="sidebar">
+      <div>
+        <div class="brand-section">
+          <div class="brand-icon">
+            <i class="fa-regular fa-address-card"></i>
+          </div>
+          <div class="brand-text">
+            <h1>Sistem Web</h1>
+            <p>Registrasi</p>
+          </div>
+        </div>
+
+        <div class="sidebar-profile">
+          <div class="profile-avatar">AD</div>
+          <div class="profile-info">
+            <h5>Admin Data</h5>
+            <span>Administrator</span>
+          </div>
+        </div>
+
+        <p class="menu-section-title">Menu Utama</p>
+        <ul class="menu-list">
+          <li class="menu-item">
+            <a href="dashboard.html">
+              <i class="fa-solid fa-table-columns"></i> Dashboard Data
+            </a>
+          </li>
+          <li class="menu-item active">
+            <a
+              href="form_pendaftaran.html"
+              onclick="localStorage.removeItem('editData')"
+            >
+              <i class="fa-regular fa-file-lines"></i> Formulir Baru
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="system-status">
+          <div class="status-dot"></div>
+          <span>Sistem Koneksi Online</span>
+        </div>
+        <a
+          href="login.html"
+          onclick="
+            sessionStorage.clear();
+            localStorage.clear();
+          "
+          class="logout-btn"
+        >
+          <i class="fa-solid fa-power-off"></i> Keluar Sistem
+        </a>
+      </div>
+    </div>
+
+    <!-- MAIN FORM CONTENT AREA -->
+    <div class="main-content">
+      <div class="sticky-header">
+        <h2 id="formTitle">Formulir Pendaftaran Baru</h2>
+      </div>
+
+      <div class="scrollable-content">
+        <div class="form-container">
+          <form id="pendaftaranForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="nama">Nama Lengkap</label>
+                <input
+                  type="text"
+                  id="nama"
+                  required
+                  placeholder="Masukkan nama lengkap"
+                />
+              </div>
+
+              <!-- ⚠️ EMAIL AUTO GENERATE GMAIL -->
+              <div class="form-group">
+                <label for="email_username">Alamat Email</label>
+                <div class="email-input-group">
+                  <input
+                    type="text"
+                    id="email_username"
+                    required
+                    placeholder="namauser"
+                    oninput="
+                      this.value = this.value.replace(/[^a-zA-Z0-9._-]/g, '')
+                    "
+                  />
+                  <div class="email-addon">@gmail.com</div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Jenis Kelamin</label>
+                <div class="radio-group">
+                  <label class="radio-option">
+                    <input
+                      type="radio"
+                      name="jenis_kelamin"
+                      value="Laki-Laki"
+                      checked
+                    />
+                    Laki-Laki
+                  </label>
+                  <label class="radio-option">
+                    <input
+                      type="radio"
+                      name="jenis_kelamin"
+                      value="Perempuan"
+                    />
+                    Perempuan
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="status">Status Pernikahan</label>
+                <select id="status">
+                  <option value="Belum Menikah">Belum Menikah</option>
+                  <option value="Menikah">Menikah</option>
+                  <option value="Cerai">Cerai</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="tanggal_lahir">Tanggal Lahir</label>
+                <input
+                  type="date"
+                  id="tanggal_lahir"
+                  required
+                  onchange="hitungUmurOtomatis()"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="usia">Usia (Tahun)</label>
+                <input
+                  type="number"
+                  id="usia"
+                  readonly
+                  placeholder="Terhitung otomatis"
+                  style="background-color: #f1f3f9"
+                />
+              </div>
+
+              <!-- DROPDOWN HOBI -->
+              <div class="form-group full-width">
+                <label for="hobi">Hobi</label>
+                <select id="hobi" required>
+                  <option value="">-- Pilih Hobi --</option>
+                  <option value="Membaca">Membaca</option>
+                  <option value="Olahraga">Olahraga</option>
+                  <option value="Coding">Coding / Pemrograman</option>
+                  <option value="Musik">Musik</option>
+                  <option value="Memasak">Memasak</option>
+                  <option value="Travelling">Travelling</option>
+                  <option value="Fotografi">Fotografi</option>
+                </select>
+              </div>
+
+              <!-- DROPDOWN WILAYAH SAMPAI KECAMATAN -->
+              <div class="form-group">
+                <label for="provinsi">Provinsi</label>
+                <select id="provinsi" required onchange="loadKabupaten()">
+                  <option value="">-- Pilih Provinsi --</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="kabupaten">Kabupaten / Kota</label>
+                <select
+                  id="kabupaten"
+                  required
+                  disabled
+                  onchange="loadKecamatan()"
+                >
+                  <option value="">-- Pilih Kabupaten --</option>
+                </select>
+              </div>
+
+              <div class="form-group full-width">
+                <label for="kecamatan">Kecamatan</label>
+                <select id="kecamatan" required disabled>
+                  <option value="">-- Pilih Kecamatan --</option>
+                </select>
+              </div>
+
+              <button type="submit" class="btn-submit" id="btnSubmit">
+                Simpan Pendaftaran
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC API -->
+    <script>
+      const API_BASE_URL = "http://127.0.0.1:8000/api";
+      const API_WILAYAH_URL =
+        "https://emsifa.github.io/api-wilayah-indonesia/api";
+
+      let currentEditId = null;
+
+      document.addEventListener("DOMContentLoaded", async () => {
+        await loadProvinsi();
+
+        const dataEditSesi = localStorage.getItem("editData");
+        if (dataEditSesi) {
+          const dataUser = JSON.parse(dataEditSesi);
+          currentEditId = dataUser.id;
+
+          document.getElementById("formTitle").innerText =
+            "Ubah / Edit Data Pendaftaran";
+          document.getElementById("btnSubmit").innerText = "Perbarui Data";
+
+          document.getElementById("nama").value = dataUser.nama || "";
+          document.getElementById("status").value =
+            dataUser.status || "Belum Menikah";
+          document.getElementById("tanggal_lahir").value =
+            dataUser.tanggal_lahir || "";
+          document.getElementById("usia").value = dataUser.usia || "";
+
+          // Menghilangkan bagian '@gmail.com' saat data email mentah dimuat di mode edit
+          if (dataUser.email) {
+            const cleanEmail = dataUser.email.replace("@gmail.com", "");
+            document.getElementById("email_username").value = cleanEmail;
+          }
+
+          if (dataUser.hobi) {
+            document.getElementById("hobi").value = dataUser.hobi;
+          }
+
+          if (dataUser.jenis_kelamin === "Perempuan") {
+            document.querySelector(
+              'input[name="jenis_kelamin"][value="Perempuan"]',
+            ).checked = true;
+          }
+        }
+      });
+
+      // ========================================================
+      // ENGINE KONEKSI API WILAYAH INDONESIA
+      // ========================================================
+
+      async function loadProvinsi() {
+        try {
+          const res = await fetch(`${API_WILAYAH_URL}/provinces.json`);
+          const data = await res.json();
+          const provSelect = document.getElementById("provinsi");
+
+          data.forEach((prov) => {
+            let opt = document.createElement("option");
+            opt.value = prov.id;
+            opt.textContent = prov.name;
+            provSelect.appendChild(opt);
+          });
+        } catch (err) {
+          console.error("Gagal memuat Provinsi:", err);
+        }
+      }
+
+      async function loadKabupaten() {
+        const provId = document.getElementById("provinsi").value;
+        const kabSelect = document.getElementById("kabupaten");
+        const kecSelect = document.getElementById("kecamatan");
+
+        kabSelect.innerHTML = '<option value="">-- Pilih Kabupaten --</option>';
+        kecSelect.innerHTML = '<option value="">-- Pilih Kecamatan --</option>';
+        kecSelect.disabled = true;
+
+        if (!provId) {
+          kabSelect.disabled = true;
+          return;
+        }
+
+        try {
+          const res = await fetch(
+            `${API_WILAYAH_URL}/regencies/${provId}.json`,
+          );
+          const data = await res.json();
+
+          data.forEach((kab) => {
+            let opt = document.createElement("option");
+            opt.value = kab.id;
+            opt.textContent = kab.name;
+            kabSelect.appendChild(opt);
+          });
+          kabSelect.disabled = false;
+        } catch (err) {
+          console.error("Gagal memuat Kabupaten:", err);
+        }
+      }
+
+      async function loadKecamatan() {
+        const kabId = document.getElementById("kabupaten").value;
+        const kecSelect = document.getElementById("kecamatan");
+
+        kecSelect.innerHTML = '<option value="">-- Pilih Kecamatan --</option>';
+
+        if (!kabId) {
+          kecSelect.disabled = true;
+          return;
+        }
+
+        try {
+          const res = await fetch(`${API_WILAYAH_URL}/districts/${kabId}.json`);
+          const data = await res.json();
+
+          data.forEach((kec) => {
+            let opt = document.createElement("option");
+            opt.value = kec.id;
+            opt.textContent = kec.name;
+            kecSelect.appendChild(opt);
+          });
+          kecSelect.disabled = false;
+        } catch (err) {
+          console.error("Gagal memuat Kecamatan:", err);
+        }
+      }
+
+      function hitungUmurOtomatis() {
+        const tglLinput = document.getElementById("tanggal_lahir").value;
+        if (!tglLinput) return;
+
+        const tglLahir = new Date(tglLinput);
+        const tglSekarang = new Date();
+        let umur = tglSekarang.getFullYear() - tglLahir.getFullYear();
+        const bulan = tglSekarang.getMonth() - tglLahir.getMonth();
+
+        if (
+          bulan < 0 ||
+          (bulan === 0 && tglSekarang.getDate() < tglLahir.getDate())
+        ) {
+          umur--;
+        }
+        document.getElementById("usia").value = umur > 0 ? umur : 0;
+      }
+
+      // ========================================================
+      // SUBMIT FORM KE API UTAMA
+      // ========================================================
+      document
+        .getElementById("pendaftaranForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const provText =
+            document.getElementById("provinsi").options[
+              document.getElementById("provinsi").selectedIndex
+            ].text;
+          const kabText =
+            document.getElementById("kabupaten").options[
+              document.getElementById("kabupaten").selectedIndex
+            ].text;
+          const kecText =
+            document.getElementById("kecamatan").options[
+              document.getElementById("kecamatan").selectedIndex
+            ].text;
+
+          const alamatLengkapGabungan = `Kec. ${kecText}, ${kabText}, Prov. ${provText}`;
+
+          // Menggabungkan string input mentah dengan @gmail.com
+          const emailLengkap =
+            document.getElementById("email_username").value + "@gmail.com";
+
+          const payload = {
+            nama: document.getElementById("nama").value,
+            email: emailLengkap, // Dikirim utuh berbentuk email valid ke backend
+            jenis_kelamin: document.querySelector(
+              'input[name="jenis_kelamin"]:checked',
+            ).value,
+            status: document.getElementById("status").value,
+            tanggal_lahir: document.getElementById("tanggal_lahir").value,
+            usia: parseInt(document.getElementById("usia").value) || 0,
+            hobi: document.getElementById("hobi").value,
+            alamat: alamatLengkapGabungan,
+          };
+
+          try {
+            let URL = `${API_BASE_URL}/pendaftaran`;
+            let metodeHTTP = "POST";
+
+            if (currentEditId) {
+              URL = `${API_BASE_URL}/pendaftaran/${currentEditId}`;
+              metodeHTTP = "PUT";
+            }
+
+            const response = await fetch(URL, {
+              method: metodeHTTP,
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            });
+
+            if (!response.ok) throw new Error("Gagal memproses data.");
+
+            alert(
+              currentEditId
+                ? "Data pendaftaran berhasil diperbarui!"
+                : "Pendaftaran baru sukses disimpan!",
+            );
+            localStorage.removeItem("editData");
+            window.location.href = "dashboard.html";
+          } catch (error) {
+            console.error("Gagal Request:", error);
+            alert("Terjadi kesalahan saat menghubungi server API.");
+          }
+        });
+    </script>
+  </body>
+</html>

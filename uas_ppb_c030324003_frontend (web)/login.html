@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistem Registrasi - Login</title>
+    <!-- FontAwesome untuk Icon -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <style>
+      :root {
+        --bg-color: #f4f7fa;
+        --navy: #2b3054;
+        --navy-light: #3f467d;
+        --gold-soft: rgba(212, 175, 55, 0.4);
+        --text-primary: #1e293b;
+        --text-secondary: #64748b;
+        --text-muted: #94a3b8;
+        --error: #ef4444;
+        --success: #10b981;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Segoe UI", Roboto, sans-serif;
+      }
+
+      body {
+        background-color: var(--bg-color);
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      /* --- AKSEN BACKGROUND (BLURRED BLOBS) --- */
+      body::before,
+      body::after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(80px);
+        z-index: 1;
+        opacity: 0.5;
+      }
+
+      /* Blob Kiri Atas */
+      body::before {
+        width: 300px;
+        height: 300px;
+        background: var(--navy-light);
+        top: -100px;
+        left: -100px;
+      }
+
+      /* Blob Kanan Bawah */
+      body::after {
+        width: 250px;
+        height: 250px;
+        background: #e2cb8a;
+        bottom: -80px;
+        right: -80px;
+      }
+
+      @keyframes entranceAnimation {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* --- CARD CONTAINER (COMPACT & MODERN) --- */
+      .login-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        width: 100%;
+        max-width: 350px;
+        padding: 32px 24px;
+        border-radius: 28px;
+        box-shadow:
+          0 12px 32px rgba(43, 48, 84, 0.08),
+          0 4px 16px rgba(0, 0, 0, 0.02);
+        position: relative;
+        z-index: 2;
+        animation: entranceAnimation 0.75s cubic-bezier(0.16, 1, 0.3, 1)
+          forwards;
+      }
+
+      /* --- AVATAR LINGKARAN ATAS --- */
+      .avatar-container {
+        width: 70px;
+        height: 70px;
+        margin: 0 auto 20px auto;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--navy), var(--navy-light));
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 28px;
+        color: #ffffff;
+        border: 1.5px solid var(--gold-soft);
+        box-shadow: 0 6px 16px rgba(43, 48, 84, 0.23);
+      }
+
+      .login-header h2 {
+        font-size: 21px;
+        font-weight: 800;
+        color: var(--text-primary);
+        text-align: center;
+        letter-spacing: -0.5px;
+        margin-bottom: 8px;
+      }
+
+      .login-header p {
+        font-size: 12.5px;
+        color: var(--text-secondary);
+        text-align: center;
+        line-height: 1.4;
+        margin-bottom: 24px;
+      }
+
+      /* --- FORM INPUT FIELD --- */
+      .form-group {
+        margin-bottom: 14px;
+        position: relative;
+      }
+
+      .input-wrapper {
+        display: flex;
+        align-items: center;
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        height: 48px;
+        padding: 0 14px;
+        transition: all 0.2s ease;
+      }
+
+      .input-wrapper:focus-within {
+        border-color: var(--navy);
+        border-width: 1.5px;
+        background-color: #ffffff;
+      }
+
+      .input-wrapper.error-border {
+        border-color: var(--error) !important;
+        border-width: 1.2px;
+      }
+
+      .input-wrapper i {
+        color: var(--text-secondary);
+        font-size: 17px;
+        margin-right: 10px;
+        width: 18px;
+        text-align: center;
+      }
+
+      .input-wrapper input {
+        border: none;
+        background: transparent;
+        height: 100%;
+        flex-grow: 1;
+        outline: none;
+        font-size: 13.5px;
+        color: var(--text-primary);
+      }
+
+      .suffix-text {
+        color: var(--text-muted);
+        font-weight: 500;
+        font-size: 12.5px;
+        user-select: none;
+        display: none;
+      }
+
+      .toggle-password {
+        color: var(--text-secondary);
+        font-size: 17px;
+        cursor: pointer;
+        user-select: none;
+        padding-left: 6px;
+      }
+
+      .error-text {
+        color: var(--error);
+        font-size: 11.5px;
+        margin-top: 4px;
+        padding-left: 4px;
+        display: none;
+      }
+
+      /* --- TOMBOL MASUK --- */
+      .btn-container {
+        margin-top: 24px;
+        margin-bottom: 20px;
+        height: 48px;
+        border-radius: 14px;
+        background: linear-gradient(to right, var(--navy), var(--navy-light));
+        box-shadow: 0 5px 14px rgba(43, 48, 84, 0.25);
+        overflow: hidden;
+      }
+
+      .btn-login {
+        width: 100%;
+        height: 100%;
+        background: transparent;
+        border: none;
+        color: #ffffff;
+        font-size: 15px;
+        font-weight: bold;
+        letter-spacing: 0.3px;
+        cursor: pointer;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .btn-login:hover {
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .spinner {
+        width: 18px;
+        height: 18px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: #ffffff;
+        animation: spin 0.8s linear infinite;
+        display: none;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .footer-link {
+        text-align: center;
+        font-size: 12.5px;
+        color: var(--text-secondary);
+      }
+
+      .footer-link a {
+        color: var(--navy);
+        font-weight: bold;
+        text-decoration: underline;
+        margin-left: 2px;
+      }
+
+      /* --- CUSTOM SNACKBAR ALERT --- */
+      .snackbar {
+        position: fixed;
+        bottom: -60px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 12px 16px;
+        border-radius: 10px;
+        color: #ffffff;
+        font-size: 13.5px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        transition: bottom 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        z-index: 9999;
+        width: 90%;
+        max-width: 330px;
+      }
+
+      .snackbar i {
+        font-size: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="login-card">
+      <div class="avatar-container">
+        <i class="fa-regular fa-id-badge"></i>
+      </div>
+
+      <div class="login-header">
+        <h2>Sistem Registrasi</h2>
+        <p>
+          Silakan masuk menggunakan akun pendaftaran Anda yang telah terdaftar
+        </p>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <div class="input-wrapper" id="emailWrapper">
+            <i class="fa-regular fa-user"></i>
+            <input
+              type="text"
+              id="emailInput"
+              placeholder="Username"
+              required
+            />
+            <span class="suffix-text" id="emailSuffix">@gmail.com</span>
+          </div>
+          <div class="error-text" id="emailError">
+            Username tidak boleh kosong
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="input-wrapper" id="passwordWrapper">
+            <i class="fa-solid fa-lock"></i>
+            <input
+              type="password"
+              id="passwordInput"
+              placeholder="Kata Sandi"
+              required
+            />
+            <i
+              class="fa-regular fa-eye-slash toggle-password"
+              id="togglePassword"
+            ></i>
+          </div>
+          <div class="error-text" id="passwordError">
+            Kata Sandi tidak boleh kosong
+          </div>
+        </div>
+
+        <div class="btn-container">
+          <button type="submit" class="btn-login" id="btnLogin">
+            <span id="btnText">Masuk</span>
+            <div class="spinner" id="btnSpinner"></div>
+          </button>
+        </div>
+      </form>
+
+      <div class="footer-link">
+        Belum punya akun? <a href="register.html">Daftar</a>
+      </div>
+    </div>
+
+    <div class="snackbar" id="globalSnackbar">
+      <i id="snackbarIcon"></i>
+      <span id="snackbarMessage"></span>
+    </div>
+
+    <script>
+      const emailInput = document.getElementById("emailInput");
+      const emailSuffix = document.getElementById("emailSuffix");
+      const passwordInput = document.getElementById("passwordInput");
+      const togglePassword = document.getElementById("togglePassword");
+      const loginForm = document.getElementById("loginForm");
+
+      const emailWrapper = document.getElementById("emailWrapper");
+      const passwordWrapper = document.getElementById("passwordWrapper");
+      const emailError = document.getElementById("emailError");
+      const passwordError = document.getElementById("passwordError");
+
+      const btnLogin = document.getElementById("btnLogin");
+      const btnText = document.getElementById("btnText");
+      const btnSpinner = document.getElementById("btnSpinner");
+
+      emailInput.addEventListener("input", () => {
+        const val = emailInput.value.trim();
+        if (!val.includes("@") && val.length > 0) {
+          emailSuffix.style.display = "block";
+        } else {
+          emailSuffix.style.display = "none";
+        }
+      });
+
+      togglePassword.addEventListener("click", () => {
+        if (passwordInput.type === "password") {
+          passwordInput.type = "text";
+          togglePassword.className = "fa-regular fa-eye toggle-password";
+        } else {
+          passwordInput.type = "password";
+          togglePassword.className = "fa-regular fa-eye-slash toggle-password";
+        }
+      });
+
+      function showSnackBar(message, type) {
+        const snackbar = document.getElementById("globalSnackbar");
+        const icon = document.getElementById("snackbarIcon");
+        const msg = document.getElementById("snackbarMessage");
+
+        msg.innerText = message;
+
+        if (type === "success") {
+          snackbar.style.backgroundColor = "var(--success)";
+          icon.className = "fa-solid fa-circle-check";
+        } else {
+          snackbar.style.backgroundColor = "var(--error)";
+          icon.className = "fa-solid fa-circle-exclamation";
+        }
+
+        snackbar.style.bottom = "24px";
+
+        setTimeout(() => {
+          snackbar.style.bottom = "-60px";
+        }, 3000);
+      }
+
+      loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        let isValid = true;
+        emailWrapper.classList.remove("error-border");
+        passwordWrapper.classList.remove("error-border");
+        emailError.style.display = "none";
+        passwordError.style.display = "none";
+
+        if (emailInput.value.trim() === "") {
+          emailWrapper.classList.add("error-border");
+          emailError.style.display = "block";
+          isValid = false;
+        }
+        if (passwordInput.value.trim() === "") {
+          passwordWrapper.classList.add("error-border");
+          passwordError.style.display = "block";
+          isValid = false;
+        }
+
+        if (!isValid) return;
+
+        btnText.style.display = "none";
+        btnSpinner.style.display = "block";
+        btnLogin.disabled = true;
+
+        let finalEmail = emailInput.value.trim();
+        if (!finalEmail.includes("@") && finalEmail !== "") {
+          finalEmail = `${finalEmail}@gmail.com`;
+        }
+
+        try {
+          const response = await fetch("http://127.0.0.1:8000/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              email: finalEmail,
+              password: passwordInput.value,
+            }),
+          });
+
+          if (response.status === 200) {
+            showSnackBar("Berhasil masuk ke sistem", "success");
+            sessionStorage.setItem("isLoggedIn", "true");
+            sessionStorage.setItem("userToken", "session_token_generated");
+
+            // DIALIHKAN KE DASHBOARD.HTML
+            setTimeout(() => {
+              window.location.href = "dashboard.html";
+            }, 1000);
+          } else {
+            showSnackBar(
+              "Kredensial salah. Periksa kembali akun Anda",
+              "error",
+            );
+          }
+        } catch (err) {
+          showSnackBar("Gagal terhubung ke server backend", "error");
+          console.error("Connection Error: ", err);
+        } finally {
+          btnText.style.display = "block";
+          btnSpinner.style.display = "none";
+          btnLogin.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
